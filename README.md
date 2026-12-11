@@ -25,11 +25,17 @@
 
 ## 檔案說明
 
+改數值或劇情不用碰程式：`data/tables/` 的表格可以直接用 Excel 開（存檔時選 CSV UTF-8），劇情是 `data/story/` 裡的純文字。
+
 | 檔案 | 內容 |
 | --- | --- |
-| `scripts/game_data.gd` | 地形、兵種、技能、角色與敵兵數值 |
-| `scripts/stages.gd` | 關卡地圖、配置、劇情對話與事件 |
-| `scripts/battle.gd` | 戰鬥規則（移動、攻擊、反擊、法術、事件、勝敗） |
-| `scripts/ai.gd` | 電腦行動 |
-| `scripts/main.gd` | 畫面與操作 |
+| `data/tables/*.csv` | 數值表：地形、兵種、法術與法寶技、被動、道具、角色、敵兵 |
+| `data/stages/*.json` | 關卡：地圖、出場配置、勝敗條件、事件；`stage_list.txt` 決定關卡順序 |
+| `data/story/*.txt` | 劇情台詞（每行「說話者：台詞」，用 `[段落名]` 分段，關卡事件引用段落名） |
+| `data/db.gd` | 讀取上面的資料檔 |
+| `core/` | 戰鬥規則：`battle_state.gd`（總管）、`movement.gd`、`combat.gd`、`effects.gd`（法術道具）、`passives.gd`、`events.gd`、`unit.gd`、`ai.gd` |
+| `progression/party.gd` | 隊伍：跨關卡保留的角色成長 |
+| `flow/game_flow.gd` | 關卡順序與目前進度 |
+| `ui/main_screen.gd` | 主畫面狀態與操作 |
+| `ui/battle/`、`ui/screens.gd`、`ui/draw_kit.gd` | 繪圖：地圖、右側面板、行動選單、對話框、標題與結算畫面 |
 | `tests/run_tests.gd` | 規則測試與電腦對電腦模擬：`godot --headless --path . -s tests/run_tests.gd` |

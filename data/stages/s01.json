@@ -1,0 +1,58 @@
+{
+  "id": "s01",
+  "title": "第 1 關　朝歌除妖",
+  "goal": "勝利：擊敗琵琶精　失敗：姜子牙撤退",
+  "map": [
+    "##############",
+    "#____________#",
+    "#_#__#__#__#_#",
+    "#____________#",
+    "#__WW____WW__#",
+    "#__WW____WW__#",
+    "#____________#",
+    "#_#__#__#__#_#",
+    "#____________#",
+    "######__######"
+  ],
+  "party": [{"id": "jiang", "pos": [6, 8]}],
+  "items": {"danyao": 2},
+  "units": [
+    {"tpl": "gongnv", "id": "npc1", "side": "npc", "ai": "idle", "pos": [3, 1]},
+    {"tpl": "gongnv", "id": "npc2", "side": "npc", "ai": "idle", "pos": [7, 3]},
+    {"tpl": "gongnv", "id": "npc3", "side": "npc", "ai": "idle", "pos": [12, 6]},
+    {
+      "tpl": "pipa",
+      "id": "pipa",
+      "side": "enemy",
+      "ai": "aggressive",
+      "lv": 2,
+      "pos": [10, 1],
+      "disguised": true
+    }
+  ],
+  "win": [{"type": "defeat", "id": "pipa"}],
+  "lose": [{"type": "lost", "id": "jiang"}],
+  "turn_limit": 0,
+  "events": [
+    {
+      "trigger": {"type": "revealed", "id": "pipa"},
+      "actions": [
+        {"dialogue": "琵琶精現形"},
+        {
+          "spawn": [
+            {"tpl": "yaobing", "id": "yao1", "side": "enemy", "pos": [9, 2]},
+            {"tpl": "yaobing", "id": "yao2", "side": "enemy", "pos": [11, 3]}
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": {"type": "turn_start", "turn": 4, "side": "player"},
+      "actions": [{"reveal": "pipa"}]
+    },
+    {
+      "trigger": {"type": "defeated", "id": "pipa"},
+      "actions": [{"dialogue": "琵琶精被擊敗"}]
+    }
+  ]
+}

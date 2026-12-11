@@ -1,0 +1,6 @@
+﻿id,名稱,種類,效果,威力,最小距離,最大距離,MP,HP,對象,加成對象,加成倍率,說明
+huofu,火符,spell,damage,8,1,3,5,0,enemy,,,以符火攻擊 1 名敵人
+zhaoyao,照妖,spell,reveal,0,1,4,2,0,any,,,照出偽裝成人的妖怪
+huichun,回春,spell,heal,12,1,2,4,0,ally,,,回復 1 名友軍的 HP
+yaoyin,妖音,spell,damage,4,1,2,4,0,enemy,,,以琵琶妖音傷敵
+dashen,打神鞭,treasure,damage,10,1,2,8,0,enemy,仙|妖,1.5,法寶技：對仙人、妖怪傷害 1.5 倍

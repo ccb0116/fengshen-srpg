@@ -56,7 +56,7 @@ func run() -> void:
 	main.hover = Vector2i(10, 1)
 	await shot("07_target_zhaoyao")
 	# 跳到第 2 關
-	main.roster = {}
+	main.flow.new_game(1)
 	main.start_stage(1)
 	await process_frame
 	await shot("08_stage2_intro")

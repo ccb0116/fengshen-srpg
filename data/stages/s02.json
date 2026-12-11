@@ -1,0 +1,93 @@
+{
+  "id": "s02",
+  "title": "第 2 關　伐崇城",
+  "goal": "勝利：擊敗崇侯虎，或我軍佔領府邸（紅色格）　失敗：姬發撤退、或超過 20 回合",
+  "map": [
+    "MMF....W...MMMMMMMMM",
+    "MF.....W..FF......MM",
+    "F.........#########M",
+    "..FF...W..#CCCCCCC#M",
+    "..F....W..#C#CCC#C#M",
+    ".......W.F#CCCCCCC#M",
+    "..........GCCCCCTC#M",
+    "..........GCCCCCCC#M",
+    ".......W.F#CCCCCCC#M",
+    "..F....W..#C#CCC#C#M",
+    "..FF...W..#CCCCCCC#M",
+    "F.........#########M",
+    "MF.....W..FF....MMMM",
+    "MMF....W...MMMMMMMMM"
+  ],
+  "party": [
+    {"id": "jiang", "pos": [2, 6]},
+    {"id": "jifa", "pos": [1, 7]},
+    {"id": "nangong", "pos": [3, 7]},
+    {"id": "sanyi", "pos": [1, 5]},
+    {"id": "wuji", "pos": [3, 5]}
+  ],
+  "items": {"danyao": 3},
+  "units": [
+    {"tpl": "chong_inf", "id": "e_inf1", "side": "enemy", "lv": 2, "pos": [8, 6]},
+    {"tpl": "chong_inf", "id": "e_inf2", "side": "enemy", "lv": 2, "pos": [8, 7]},
+    {"tpl": "chong_cav", "id": "e_cav1", "side": "enemy", "lv": 2, "pos": [9, 3]},
+    {"tpl": "chong_cav", "id": "e_cav2", "side": "enemy", "lv": 2, "pos": [9, 10]},
+    {"tpl": "chong_arc", "id": "e_arc1", "side": "enemy", "lv": 2, "ai": "hold", "pos": [11, 5]},
+    {"tpl": "chong_arc", "id": "e_arc2", "side": "enemy", "lv": 2, "ai": "hold", "pos": [11, 8]},
+    {"tpl": "chong_inf", "id": "e_inf3", "side": "enemy", "lv": 2, "ai": "hold", "pos": [13, 6]},
+    {"tpl": "chong_inf", "id": "e_inf4", "side": "enemy", "lv": 2, "ai": "hold", "pos": [13, 7]},
+    {"tpl": "chong_houhu", "id": "houhu", "side": "enemy", "lv": 4, "ai": "hold", "pos": [16, 6]},
+    {"tpl": "chong_heihu", "id": "heihu", "side": "neutral", "lv": 4, "ai": "idle", "pos": [17, 10]}
+  ],
+  "win": [{"type": "defeat", "id": "houhu"}, {"type": "reach", "tile": [16, 6]}],
+  "lose": [{"type": "lost", "id": "jifa"}],
+  "turn_limit": 20,
+  "events": [
+    {
+      "trigger": {"type": "turn_start", "turn": 5, "side": "player"},
+      "actions": [
+        {"dialogue": "崇黑虎倒戈"},
+        {
+          "set_side": {"id": "heihu", "side": "guest"}
+        },
+        {
+          "set_ai": {"id": "heihu", "ai": "aggressive"}
+        },
+        {
+          "set_ai": {"id": "houhu", "ai": "aggressive"}
+        }
+      ]
+    },
+    {
+      "trigger": {"type": "defeated", "id": "e_inf1"},
+      "actions": [{"dialogue": "步兵被擊敗"}]
+    },
+    {
+      "trigger": {"type": "enter", "side": "player", "tile": [10, 6]},
+      "actions": [
+        {"dialogue": "城門已破"},
+        {
+          "set_ai": {"id": "e_inf3", "ai": "aggressive"}
+        },
+        {
+          "set_ai": {"id": "e_inf4", "ai": "aggressive"}
+        }
+      ]
+    },
+    {
+      "trigger": {"type": "enter", "side": "player", "tile": [10, 7]},
+      "actions": [
+        {"dialogue": "城門已破"},
+        {
+          "set_ai": {"id": "e_inf3", "ai": "aggressive"}
+        },
+        {
+          "set_ai": {"id": "e_inf4", "ai": "aggressive"}
+        }
+      ]
+    },
+    {
+      "trigger": {"type": "defeated", "id": "houhu"},
+      "actions": [{"dialogue": "崇侯虎被擊敗"}]
+    }
+  ]
+}

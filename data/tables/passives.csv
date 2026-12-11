@@ -1,0 +1,4 @@
+﻿id,名稱,說明,效果,數值,範圍,含自己
+xinghuang,杏黃旗,相鄰友軍受到的傷害 -20%,aura_damage_taken,0.8,1,0
+rende,仁德,周圍 2 格內友軍武力 +2,aura_atk,2,2,1
+jianshou,堅守,本回合未移動時防禦 +4,def_if_not_moved,4,0,1

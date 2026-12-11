@@ -2,10 +2,9 @@ extends SceneTree
 ## 無畫面測試：godot --headless --path . -s tests/run_tests.gd
 ## 1. 基本規則檢查　2. 讓電腦同時操作雙方，模擬多場戰鬥，確認不會當掉並統計勝率。
 
-const GameData = preload("res://scripts/game_data.gd")
-const Stages = preload("res://scripts/stages.gd")
-const Battle = preload("res://scripts/battle.gd")
-const AI = preload("res://scripts/ai.gd")
+const DB = preload("res://data/db.gd")
+const Battle = preload("res://core/battle_state.gd")
+const AI = preload("res://core/ai.gd")
 
 var failures := 0
 
@@ -19,6 +18,7 @@ func check(cond: bool, msg: String) -> void:
 
 
 func _init() -> void:
+	DB.ensure()
 	print("== 規則檢查 ==")
 	rule_tests()
 	print("== 模擬對戰 ==")
@@ -29,7 +29,7 @@ func _init() -> void:
 
 
 func rule_tests() -> void:
-	var b = Battle.new(Stages.STAGE_1, {}, 1)
+	var b = Battle.new(DB.stage("s01"), {}, 1)
 	var jiang = b.get_unit("jiang")
 	var pipa = b.get_unit("pipa")
 	check(b.width == 14 and b.height == 10, "第 1 關地圖 14x10")
@@ -61,7 +61,7 @@ func rule_tests() -> void:
 	var without: int = b.skill_amount(jiang, yao, "dashen")
 	check(with_bonus > without, "打神鞭對妖怪傷害較高（%d > %d）" % [with_bonus, without])
 
-	var b2 = Battle.new(Stages.STAGE_2, {}, 2)
+	var b2 = Battle.new(DB.stage("s02"), {}, 2)
 	check(b2.width == 20 and b2.height == 14, "第 2 關地圖 20x14")
 	var arc = b2.get_unit("e_arc1")
 	var nan = b2.get_unit("nangong")
@@ -79,7 +79,7 @@ func rule_tests() -> void:
 	jifa.alive = false
 	b2.check_result()
 	check(b2.result == "lose", "姬發撤退即失敗")
-	var b3 = Battle.new(Stages.STAGE_2, {}, 3)
+	var b3 = Battle.new(DB.stage("s02"), {}, 3)
 	b3.start_phase("player")
 	b3.turn = 5
 	b3.start_phase("player")
@@ -91,7 +91,7 @@ func simulate(stage_i: int, games: int) -> void:
 	var total_turns := 0
 	var reasons := {}
 	for g in games:
-		var b = Battle.new(Stages.ALL[stage_i], {}, 1000 + g)
+		var b = Battle.new(DB.stage(DB.stage_ids()[stage_i]), {}, 1000 + g)
 		for pu in b.living("player"):
 			if pu.is_lord:
 				pu.ai = "hold"   # 模擬玩家會保護主君

@@ -3,7 +3,7 @@ extends RefCounted
 ## 對每個可到達的格子，評估「普通攻擊」與「法術／法寶技」的預期效果，挑分數最高者；
 ## 沒有可攻擊的目標時，朝最近的敵人前進（hold 型則原地不動）。
 
-const GameData = preload("res://scripts/game_data.gd")
+const DB = preload("res://data/db.gd")
 
 
 ## 回傳 {"move": Vector2i, "action": "attack"/"skill"/"wait", "target": Unit 或 null, "skill": String}
@@ -44,7 +44,7 @@ static func plan(b, u) -> Dictionary:
 					best_score = score
 					best = {"move": tile, "action": "attack", "target": t, "skill": ""}
 			for sid in u.spells + u.treasures:
-				var s: Dictionary = GameData.SKILLS[sid]
+				var s: Dictionary = DB.SKILLS[sid]
 				if s["effect"] != "damage" or not b.skill_usable(u, sid):
 					continue
 				if d < s["range"][0] or d > s["range"][1]:
@@ -95,7 +95,7 @@ static func _distance_map(b, u, sources: Array) -> Dictionary:
 			if not b.in_bounds(n):
 				continue
 			var c: int = b.move_cost(u, n)
-			if c >= GameData.IMPASSABLE:
+			if c >= DB.IMPASSABLE:
 				continue
 			var total: int = dm[cur] + c
 			if not dm.has(n) or total < dm[n]:

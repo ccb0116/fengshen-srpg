@@ -1,7 +1,7 @@
 extends RefCounted
 ## 戰場上的一個單位（角色、敵兵或平民）。
 
-const GameData = preload("res://scripts/game_data.gd")
+const DB = preload("res://data/db.gd")
 
 const STAT_KEYS := ["hp", "mp", "atk", "mag", "def", "spd", "luk"]
 
@@ -39,7 +39,7 @@ var retreated := false
 
 
 static func create(unit_id: String, d: Dictionary, unit_side: String, level := 1):
-	var u = load("res://scripts/unit.gd").new()
+	var u = load("res://core/unit.gd").new()
 	u.id = unit_id
 	u.name = d.get("name", unit_id)
 	u.short = d.get("short", u.name.substr(0, 1))
@@ -74,15 +74,15 @@ func shown_side() -> String:
 
 
 func move_points() -> int:
-	return GameData.CLASSES[cls]["move"]
+	return DB.CLASSES[cls]["move"]
 
 
 func move_type() -> String:
-	return GameData.CLASSES[cls]["move_type"]
+	return DB.CLASSES[cls]["move_type"]
 
 
 func atk_range() -> Array:
-	return GameData.CLASSES[cls]["range"]
+	return DB.CLASSES[cls]["range"]
 
 
 func can_attack() -> bool:
