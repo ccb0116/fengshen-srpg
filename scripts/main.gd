@@ -540,9 +540,8 @@ func _draw_highlights() -> void:
 	if state == "move":
 		for p in reach:
 			draw_rect(_tile_rect(p).grow(-1), Color(0.3, 0.55, 1.0, 0.45))
-		# 攻擊範圍以「滑鼠所指、要移動過去的格子」為中心預覽
-		if reach.has(hover):
-			_draw_attack_range(hover)
+		# 選取時只顯示原位置的攻擊範圍；移動確定後才在新位置顯示
+		_draw_attack_range(move_origin)
 	if state == "menu" and menu_kind == "action":
 		_draw_attack_range(selected.pos)
 	if state == "inspect":
@@ -708,7 +707,7 @@ func _draw_hint_bar() -> void:
 		"inspect":
 			hint = "橘色是該單位的移動範圍。點任意處返回。"
 		"move":
-			hint = "點藍色格子移動；滑鼠移到格子上，會以該格顯示攻擊範圍（紅色）。右鍵取消。"
+			hint = "點藍色格子移動（紅色是目前位置的攻擊範圍，移動後會更新）。右鍵取消。"
 		"menu":
 			hint = "選擇行動。右鍵返回。"
 		"target":
