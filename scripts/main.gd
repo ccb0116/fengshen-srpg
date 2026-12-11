@@ -565,7 +565,7 @@ func _draw_attack_range(center: Vector2i, u = null) -> void:
 	if u == null or u.disguised or not u.can_attack():
 		return
 	for q in battle.tiles_in_range(center, u.atk_range()):
-		draw_rect(_tile_rect(q).grow(-1), Color(1.0, 0.3, 0.25, 0.35))
+		draw_rect(_tile_rect(q).grow(-3), Color("b00000"), false, 3)
 
 
 func _draw_units() -> void:
