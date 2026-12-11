@@ -540,13 +540,11 @@ func _draw_highlights() -> void:
 	if state == "move":
 		for p in reach:
 			draw_rect(_tile_rect(p).grow(-1), Color(0.3, 0.55, 1.0, 0.45))
-		# 移動後可攻擊的範圍（淡紅）
-		var shown := {}
-		for p in reach:
-			for q in battle.tiles_in_range(p, selected.atk_range()):
-				if not reach.has(q) and not shown.has(q):
-					shown[q] = true
-					draw_rect(_tile_rect(q).grow(-1), Color(1.0, 0.3, 0.25, 0.22))
+		# 攻擊範圍以「滑鼠所指、要移動過去的格子」為中心預覽
+		if reach.has(hover):
+			_draw_attack_range(hover)
+	if state == "menu" and menu_kind == "action":
+		_draw_attack_range(selected.pos)
 	if state == "inspect":
 		for p in inspect_reach:
 			draw_rect(_tile_rect(p).grow(-1), Color(1.0, 0.6, 0.2, 0.4))
@@ -558,6 +556,13 @@ func _draw_highlights() -> void:
 			draw_rect(_tile_rect(q).grow(-1), col)
 		for t in target_list:
 			draw_rect(_tile_rect(t.pos).grow(-2), Color("ffe066"), false, 3)
+
+
+func _draw_attack_range(center: Vector2i) -> void:
+	if not selected.can_attack():
+		return
+	for q in battle.tiles_in_range(center, selected.atk_range()):
+		draw_rect(_tile_rect(q).grow(-1), Color(1.0, 0.3, 0.25, 0.35))
 
 
 func _draw_units() -> void:
@@ -703,7 +708,7 @@ func _draw_hint_bar() -> void:
 		"inspect":
 			hint = "橘色是該單位的移動範圍。點任意處返回。"
 		"move":
-			hint = "點藍色格子移動（淡紅是移動後可攻擊的範圍）。右鍵取消。"
+			hint = "點藍色格子移動；滑鼠移到格子上，會以該格顯示攻擊範圍（紅色）。右鍵取消。"
 		"menu":
 			hint = "選擇行動。右鍵返回。"
 		"target":
