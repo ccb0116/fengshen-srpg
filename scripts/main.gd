@@ -545,10 +545,10 @@ func _draw_highlights() -> void:
 	if state == "menu" and menu_kind == "action":
 		_draw_attack_range(selected.pos)
 	if state == "inspect":
+		for p in inspect_reach:
+			draw_rect(_tile_rect(p).grow(-1), Color(1.0, 0.6, 0.2, 0.4))
 		if inspect_unit != null:
 			_draw_attack_range(inspect_unit.pos, inspect_unit)
-		for p in inspect_reach:
-			draw_rect(_tile_rect(p).grow(-4), Color(1.0, 0.75, 0.2, 0.9), false, 2)
 	if state == "target":
 		var col := Color(1.0, 0.3, 0.25, 0.35)
 		if target_mode != "attack":
@@ -709,7 +709,7 @@ func _draw_hint_bar() -> void:
 		"select":
 			hint = "點選我軍（藍色）開始行動；點其他單位查看資訊與移動範圍。全部行動完會自動結束回合。"
 		"inspect":
-			hint = "紅色是該單位目前位置的攻擊範圍，黃框是它的移動範圍。點任意處返回。"
+			hint = "橘色是該單位的移動範圍，紅色是它目前位置的攻擊範圍。點任意處返回。"
 		"move":
 			hint = "點藍色格子移動（紅色是目前位置的攻擊範圍，移動後會更新）。右鍵取消。"
 		"menu":
