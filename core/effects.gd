@@ -69,6 +69,8 @@ static func do_skill(b, a, sid: String, t) -> void:
 	match s["effect"]:
 		"damage":
 			var dmg := skill_amount(b, a, t, sid)
+			b.fx.append({"type": "skill", "a": a, "t": t, "name": s["name"], "effect": "damage",
+				"amount": dmg, "hp_from": t.hp, "hp_to": maxi(0, t.hp - dmg)})
 			t.hp = maxi(0, t.hp - dmg)
 			b.add_log("%s 使用%s，對 %s 造成 %d 傷害" % [a.name, s["name"], t.display_name(), dmg])
 			Combat.grant_exp(b, a, t, t.hp == 0)
@@ -76,10 +78,13 @@ static func do_skill(b, a, sid: String, t) -> void:
 				b.defeat(t)
 		"heal":
 			var amt := mini(skill_amount(b, a, t, sid), t.max_hp - t.hp)
+			b.fx.append({"type": "skill", "a": a, "t": t, "name": s["name"], "effect": "heal",
+				"amount": amt, "hp_from": t.hp, "hp_to": t.hp + amt})
 			t.hp += amt
 			b.add_log("%s 使用%s，%s 回復 %d HP" % [a.name, s["name"], t.name, amt])
 			b.log_all(a.gain_exp(10))
 		"reveal":
+			b.fx.append({"type": "skill", "a": a, "t": t, "name": s["name"], "effect": "reveal", "amount": 0})
 			if t.disguised:
 				t.disguised = false
 				b.add_log("%s 使用%s——%s 現出原形！" % [a.name, s["name"], t.name])
@@ -96,6 +101,8 @@ static func use_item(b, a, iid: String, t) -> void:
 	if b.items[iid] <= 0:
 		b.items.erase(iid)
 	var amt := mini(int(it["heal"]), t.max_hp - t.hp)
+	b.fx.append({"type": "skill", "a": a, "t": t, "name": it["name"], "effect": "heal",
+		"amount": amt, "hp_from": t.hp, "hp_to": t.hp + amt})
 	t.hp += amt
 	b.add_log("%s 使用%s，%s 回復 %d HP" % [a.name, it["name"], t.name, amt])
 	b.finish_action(a)

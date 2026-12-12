@@ -3,6 +3,7 @@ extends RefCounted
 
 const DB = preload("res://data/db.gd")
 const Kit = preload("res://ui/draw_kit.gd")
+const Sprites = preload("res://ui/art/unit_sprites.gd")
 
 static func tile_rect(s, p: Vector2i) -> Rect2:
 	return Rect2(s.map_origin + Vector2(p) * Kit.TILE, Vector2(Kit.TILE, Kit.TILE))
@@ -68,27 +69,46 @@ static func draw_attack_range(k, s, center: Vector2i, u = null) -> void:
 
 
 static func draw_units(k, s) -> void:
+	var bob := (Time.get_ticks_msec() / 500) % 2 == 1
 	for u in s.battle.units:
-		if not u.alive:
+		var ghost: float = s.ghosts.get(u, -1.0)
+		if not u.alive and ghost < 0.0:
 			continue
-		var r := tile_rect(s, u.pos).grow(-6)
-		var col: Color = Kit.SIDE_COLORS[u.shown_side()]
-		if u.acted and s.battle.phase == u.side:
-			col = col.lerp(Color("444444"), 0.55)
-		k.ci.draw_rect(r, col)
-		k.ci.draw_rect(r, Color(0, 0, 0, 0.6), false, 2)
+		var alpha := 1.0 if ghost < 0.0 else ghost
+		var r := tile_rect(s, u.pos)
+		r.position += s.anim_offset.get(u, Vector2.ZERO)
+		var side: String = u.shown_side()
+		var col: Color = Kit.SIDE_COLORS[side]
+		var done: bool = u.acted and s.battle.phase == u.side
+		# 腳下的陣營色底座
+		var base := col
+		base.a = 0.85 * alpha
+		k.ci.draw_rect(Rect2(r.position + Vector2(6, 38), Vector2(36, 6)), base)
+		# 人物小圖（待機時上下輕微晃動；已行動的變暗、不晃）
+		var cls: String = "平民" if u.disguised else u.cls
+		var tex := Sprites.texture(cls, col.lightened(0.1), s.is_flipped(u))
+		var lift := -2.0 if bob and not done and ghost < 0.0 else 0.0
+		var mod := Color(0.5, 0.5, 0.5, alpha) if done else Color(1, 1, 1, alpha)
+		k.ci.draw_texture_rect(tex, Rect2(r.position + Vector2(0, lift - 4), Vector2(48, 48)), false, mod)
+		var flash: float = s.anim_flash.get(u, 0.0)
+		if flash > 0.0:
+			k.ci.draw_texture_rect(tex, Rect2(r.position + Vector2(0, lift - 4), Vector2(48, 48)), false, Color(3, 3, 3, flash * 0.8))
 		if u == s.selected:
-			k.ci.draw_rect(r.grow(3), Color.WHITE, false, 2)
+			k.ci.draw_rect(r.grow(-1), Color.WHITE, false, 2)
+		# 左上角名牌
 		var label: String = "女" if u.disguised else u.short
-		k.text(r.position + Vector2(0, 25), label, 20, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		k.ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(16, 16)), Color(col.darkened(0.3), 0.9 * alpha))
+		k.text(r.position + Vector2(1, 14), label, 12, Color(1, 1, 1, alpha), HORIZONTAL_ALIGNMENT_CENTER, 16)
 		if u.is_lord:
-			k.ci.draw_circle(r.position + Vector2(5, 5), 4, Color("f2d36b"))
+			k.ci.draw_circle(r.position + Vector2(42, 6), 4, Color(0.95, 0.83, 0.42, alpha))
 		# HP 條
-		if u.shown_side() != "npc":
-			var ratio := float(u.hp) / float(u.max_hp)
-			k.ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 5), Vector2(r.size.x, 5)), Color(0, 0, 0, 0.7))
-			k.ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 5), Vector2(r.size.x * ratio, 5)),
-				Color("5ad15a") if ratio > 0.5 else (Color("e0c040") if ratio > 0.25 else Color("e05040")))
+		if side != "npc":
+			var hp: float = s.anim_hp.get(u, float(u.hp))
+			var ratio := clampf(hp / float(u.max_hp), 0.0, 1.0)
+			k.ci.draw_rect(Rect2(r.position + Vector2(4, 44), Vector2(40, 4)), Color(0, 0, 0, 0.7 * alpha))
+			var hc := Color("5ad15a") if ratio > 0.5 else (Color("e0c040") if ratio > 0.25 else Color("e05040"))
+			hc.a = alpha
+			k.ci.draw_rect(Rect2(r.position + Vector2(4, 44), Vector2(40 * ratio, 4)), hc)
 
 
 static func draw_hover(k, s) -> void:

@@ -14,6 +14,7 @@ static var PASSIVES := {}
 static var ITEMS := {}
 static var CHARACTERS := {}
 static var TEMPLATES := {}
+static var PORTRAITS := {}
 static var _loaded := false
 static var _stage_cache := {}
 
@@ -54,6 +55,8 @@ static func ensure() -> void:
 		var e := _unit_row(r)
 		e["exp"] = int(r["擊敗經驗"])
 		TEMPLATES[r["id"]] = e
+	for r in _read_csv("portraits.csv"):
+		PORTRAITS[r["名字"]] = {"skin": Color(r["膚色"]), "hair": Color(r["髮色"]), "hat": r["頭飾"], "beard": r["鬍子"], "cloth": Color(r["衣色"])}
 	_validate()
 
 

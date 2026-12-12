@@ -39,13 +39,17 @@ static func can_counter(b, defender, attacker) -> bool:
 static func strike(b, a, d) -> void:
 	var pv := phys_preview(b, a, d)
 	if b.rng.randi_range(1, 100) > pv["hit"]:
+		b.fx.append({"type": "strike", "a": a, "d": d, "miss": true, "counter": b.counter_strike})
 		b.add_log("%s 攻擊 %s，被閃開了" % [a.name, d.display_name()])
 		return
 	var dmg: int = pv["dmg"]
 	var crit: bool = b.rng.randi_range(1, 100) <= pv["crit"]
 	if crit:
 		dmg = roundi(dmg * 1.5)
+	var hp_from: int = d.hp
 	d.hp = maxi(0, d.hp - dmg)
+	b.fx.append({"type": "strike", "a": a, "d": d, "miss": false, "dmg": dmg, "crit": crit,
+		"hp_from": hp_from, "hp_to": d.hp, "counter": b.counter_strike})
 	b.add_log("%s 攻擊 %s，造成 %d 傷害%s" % [a.name, d.display_name(), dmg, "（爆擊！）" if crit else ""])
 	grant_exp(b, a, d, d.hp == 0)
 	if d.hp == 0:
@@ -56,7 +60,9 @@ static func do_attack(b, a, d) -> void:
 	strike(b, a, d)
 	if b.result == "" and can_counter(b, d, a):
 		b.add_log("%s 反擊！" % d.name)
+		b.counter_strike = true
 		strike(b, d, a)
+		b.counter_strike = false
 	b.finish_action(a)
 
 

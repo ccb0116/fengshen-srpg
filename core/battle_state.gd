@@ -27,6 +27,9 @@ var result := ""          # "" / "win" / "lose"
 var result_reason := ""
 var items := {}
 var rng := RandomNumberGenerator.new()
+## 給畫面播放演出用的紀錄（攻擊、法術、道具、擊敗），不影響規則；畫面播完會清空。
+var fx: Array = []
+var counter_strike := false
 
 
 func _init(stage_def: Dictionary, roster: Dictionary, seed_value := 0) -> void:
@@ -244,6 +247,7 @@ func reveal(uid: String) -> void:
 
 func defeat(u) -> void:
 	u.alive = false
+	fx.append({"type": "defeat", "u": u})
 	if u.side == "player":
 		u.retreated = true
 		add_log("%s 撤退了" % u.name)
