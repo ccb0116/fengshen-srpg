@@ -9,16 +9,28 @@ const EXPRESSIONS := ["正常", "怒", "笑", "驚", "哀"]
 static var _cache := {}
 
 
+const ART_DIR := "res://art/portraits/"
+
+
+static func _file(speaker: String, expr: String) -> String:
+	return "%s%s_%s.png" % [ART_DIR, speaker, expr]
+
+
 static func has_portrait(speaker: String) -> bool:
 	DB.ensure()
-	return DB.PORTRAITS.has(speaker)
+	return DB.PORTRAITS.has(speaker) or ResourceLoader.exists(_file(speaker, "正常"))
 
 
+## 優先讀美術完成的頭像 art/portraits/名字_表情.png；缺該表情就用「正常」；都沒有才用暫用像素圖。
 static func texture(speaker: String, expr := "正常") -> Texture2D:
 	DB.ensure()
 	var key := speaker + "|" + expr
 	if _cache.has(key):
 		return _cache[key]
+	for path in [_file(speaker, expr), _file(speaker, "正常")]:
+		if ResourceLoader.exists(path):
+			_cache[key] = load(path)
+			return _cache[key]
 	var p: Dictionary = DB.PORTRAITS.get(speaker, DB.PORTRAITS.get("士兵", {}))
 	if p.is_empty():
 		return null

@@ -86,13 +86,25 @@ static func draw_units(k, s) -> void:
 		k.ci.draw_rect(Rect2(r.position + Vector2(6, 38), Vector2(36, 6)), base)
 		# 人物小圖（待機時上下輕微晃動；已行動的變暗、不晃）
 		var cls: String = "平民" if u.disguised else u.cls
-		var tex := Sprites.texture(cls, col.lightened(0.1), s.is_flipped(u))
-		var lift := -2.0 if bob and not done and ghost < 0.0 else 0.0
+		var moving: bool = not done and ghost < 0.0
 		var mod := Color(0.5, 0.5, 0.5, alpha) if done else Color(1, 1, 1, alpha)
-		k.ci.draw_texture_rect(tex, Rect2(r.position + Vector2(0, lift - 4), Vector2(48, 48)), false, mod)
+		# 有美術完成的圖就用（待機1／2 交替，向左時翻轉）；沒有就用暫用像素圖
+		var art := Sprites.file_texture(u.display_name(), 2 if bob and moving else 1)
+		var dest: Rect2
+		var tex: Texture2D
+		if art != null:
+			tex = art
+			dest = Rect2(r.position, Vector2(48, 48))
+			if s.is_flipped(u):
+				dest = Rect2(r.position + Vector2(48, 0), Vector2(-48, 48))
+		else:
+			tex = Sprites.texture(cls, col.lightened(0.1), s.is_flipped(u))
+			var lift := -2.0 if bob and moving else 0.0
+			dest = Rect2(r.position + Vector2(0, lift - 4), Vector2(48, 48))
+		k.ci.draw_texture_rect(tex, dest, false, mod)
 		var flash: float = s.anim_flash.get(u, 0.0)
 		if flash > 0.0:
-			k.ci.draw_texture_rect(tex, Rect2(r.position + Vector2(0, lift - 4), Vector2(48, 48)), false, Color(3, 3, 3, flash * 0.8))
+			k.ci.draw_texture_rect(tex, dest, false, Color(3, 3, 3, flash * 0.8))
 		if u == s.selected:
 			k.ci.draw_rect(r.grow(-1), Color.WHITE, false, 2)
 		# 左上角名牌

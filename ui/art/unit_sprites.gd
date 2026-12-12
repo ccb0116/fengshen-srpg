@@ -138,6 +138,19 @@ const TEMPLATES := {
 const HAT_COLORS := {"軍師": Color("3a3a4a"), "步將": Color("8a8f99"), "騎將": Color("9a8a5a"), "弓兵": Color("a83a2a")}
 
 static var _cache := {}
+static var _files := {}
+
+const ART_DIR := "res://art/units/"
+
+
+## 美術完成的人物圖：art/units/名字_待機1.png、名字_待機2.png（面向右）。沒有檔案時回傳 null。
+static func file_texture(unit_name: String, frame: int) -> Texture2D:
+	var path := "%s%s_待機%d.png" % [ART_DIR, unit_name, frame]
+	if not _files.has(path):
+		_files[path] = load(path) if ResourceLoader.exists(path) else null
+		if _files[path] == null and frame == 2:
+			_files[path] = file_texture(unit_name, 1)
+	return _files[path]
 
 
 ## cls：兵種；body：衣服顏色（陣營色）；flip：true 代表面向左
